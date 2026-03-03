@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Galaxy War X - SamGames001</title>
+<style>
+body{
+margin:0;
+background:black;
+overflow:hidden;
+}
+canvas{
+display:block;
+margin:auto;
+background:#000;
+}
+#restart{
+position:absolute;
+top:300px;
+left:50%;
+transform:translateX(-50%);
+padding:12px 25px;
+font-size:18px;
+display:none;
+cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game" width="600" height="700"></canvas>
+<button id="restart" onclick="restartGame()">Restart Game</button>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const restartBtn=document.getElementById("restart");
+
+let player, bullets, enemies, score, gameOver, enemySpeed;
+
+function init(){
+player={x:270,y:620,w:60,h:60,speed:7};
+bullets=[];
+enemies=[];
+score=0;
+enemySpeed=2;
+gameOver=false;
+restartBtn.style.display="none";
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key=="ArrowLeft" && player.x>0) player.x-=player.speed;
+if(e.key=="ArrowRight" && player.x<540) player.x+=player.speed;
+if(e.key==" ") bullets.push({x:player.x+28,y:player.y});
+});
+
+function spawnEnemy(){
+if(gameOver) return;
+enemies.push({
+x:Math.random()*550,
+y:-60,
+w:50,
+h:50
+});
+}
+
+function drawPlayer(){
+ctx.fillStyle="cyan";
+ctx.fillRect(player.x,player.y,player.w,player.h);
+}
+
+function drawBullets(){
+ctx.fillStyle="yellow";
+bullets.forEach((b,i)=>{
+b.y-=8;
+ctx.fillRect(b.x,b.y,5,15);
+if(b.y<0) bullets.splice(i,1);
+});
+}
+
+function drawEnemies(){
+ctx.fillStyle="red";
+enemies.forEach((e,ei)=>{
+e.y+=enemySpeed;
+ctx.fillRect(e.x,e.y,e.w,e.h);
+
+if(e.y>700) gameOver=true;
+
+bullets.forEach((b,bi)=>{
+if(b.x<e.x+e.w && b.x+5>e.x &&
+   b.y<e.y+e.h && b.y+15>e.y){
+enemies.splice(ei,1);
+bullets.splice(bi,1);
+score+=20;
+if(score%100==0) enemySpeed+=0.5;
+}
+});
+
+if(player.x<e.x+e.w &&
+   player.x+player.w>e.x &&
+   player.y<e.y+e.h &&
+   player.y+player.h>e.y){
+gameOver=true;
+}
+});
+}
+
+function drawScore(){
+ctx.fillStyle="white";
+ctx.font="20px Arial";
+ctx.fillText("Score: "+score,10,25);
+}
+
+function update(){
+ctx.clearRect(0,0,600,700);
+
+if(gameOver){
+ctx.fillStyle="white";
+ctx.font="40px Arial";
+ctx.fillText("GAME OVER",200,300);
+ctx.fillText("Final Score: "+score,200,350);
+restartBtn.style.display="block";
+return;
+}
+
+drawPlayer();
+drawBullets();
+drawEnemies();
+drawScore();
+
+requestAnimationFrame(update);
+}
+
+function restartGame(){
+init();
+update();
+}
+
+setInterval(spawnEnemy,1500);
+
+init();
+update();
+</script>
+
+</body>
+</html>

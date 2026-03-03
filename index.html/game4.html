@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<body style="text-align:center;background:black;color:white;">
+<h1>Click Speed Game</h1>
+<h2 id="score">Score: 0</h2>
+<button onclick="add()" style="padding:20px;font-size:20px;">Click Fast!</button>
+
+<script>
+let score = 0;
+function add(){
+score++;
+document.getElementById("score").innerText="Score: "+score;
+}
+</script>
+</body>
+</html>

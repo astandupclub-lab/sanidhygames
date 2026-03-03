@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;background:black;overflow:hidden;">
+
+<canvas id="game" width="500" height="400"></canvas>
+<button id="restart" onclick="restartGame()" 
+style="position:absolute;top:200px;left:50%;transform:translateX(-50%);
+padding:10px 20px;display:none;">Restart</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const restartBtn = document.getElementById("restart");
+
+let ball, paddle, score, gameOver;
+
+function init(){
+    ball = {x:250, y:200, dx:4, dy:4, r:10};
+    paddle = {x:200, w:100, h:10};
+    score = 0;
+    gameOver = false;
+    restartBtn.style.display = "none";
+}
+
+document.addEventListener("keydown", e=>{
+    if(e.key=="ArrowLeft" && paddle.x>0) paddle.x-=25;
+    if(e.key=="ArrowRight" && paddle.x<400) paddle.x+=25;
+});
+
+function draw(){
+    ctx.clearRect(0,0,500,400);
+
+    if(gameOver){
+        ctx.fillStyle="white";
+        ctx.font="30px Arial";
+        ctx.fillText("GAME OVER",170,180);
+        ctx.fillText("Score: "+score,200,220);
+        restartBtn.style.display="block";
+        return;
+    }
+
+    // Ball
+    ctx.beginPath();
+    ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+    ctx.fillStyle="yellow";
+    ctx.fill();
+    ctx.closePath();
+
+    // Paddle
+    ctx.fillStyle="blue";
+    ctx.fillRect(paddle.x,380,paddle.w,paddle.h);
+
+    ball.x+=ball.dx;
+    ball.y+=ball.dy;
+
+    // Wall bounce
+    if(ball.x<10 || ball.x>490) ball.dx*=-1;
+    if(ball.y<10) ball.dy*=-1;
+
+    // Paddle collision
+    if(ball.y>370 && ball.x>paddle.x && ball.x<paddle.x+paddle.w){
+        ball.dy*=-1;
+        score+=10;
+    }
+
+    // Game over
+    if(ball.y>400){
+        gameOver=true;
+    }
+
+    ctx.fillStyle="white";
+    ctx.font="16px Arial";
+    ctx.fillText("Score: "+score,10,20);
+
+    requestAnimationFrame(draw);
+}
+
+function restartGame(){
+    init();
+    draw();
+}
+
+init();
+draw();
+</script>
+
+</body>
+</html>

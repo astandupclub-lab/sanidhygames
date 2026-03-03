@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Zombie Escape - SamGames001</title>
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+}
+canvas {
+    display: block;
+    margin: auto;
+    background: #111;
+}
+#restart {
+    position: absolute;
+    top: 300px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    font-size: 18px;
+    background: red;
+    color: white;
+    border: none;
+    display: none;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game" width="600" height="500"></canvas>
+<button id="restart" onclick="restartGame()">Restart</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const restartBtn = document.getElementById("restart");
+
+let player, zombies, score, gameOver;
+
+function init() {
+    player = { x: 300, y: 250, size: 30, speed: 5 };
+    zombies = [];
+    score = 0;
+    gameOver = false;
+    restartBtn.style.display = "none";
+}
+
+function spawnZombie() {
+    if (gameOver) return;
+    let x = Math.random() * canvas.width;
+    let y = Math.random() * canvas.height;
+    zombies.push({ x: x, y: y, size: 25 });
+}
+
+function drawPlayer() {
+    ctx.fillStyle = "blue";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+}
+
+function drawZombies() {
+    ctx.fillStyle = "green";
+    zombies.forEach(z => {
+        let dx = player.x - z.x;
+        let dy = player.y - z.y;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        z.x += dx/dist * 2;
+        z.y += dy/dist * 2;
+
+        ctx.fillRect(z.x, z.y, z.size, z.size);
+
+        if (
+            player.x < z.x + z.size &&
+            player.x + player.size > z.x &&
+            player.y < z.y + z.size &&
+            player.y + player.size > z.y
+        ) {
+            gameOver = true;
+            restartBtn.style.display = "block";
+        }
+    });
+}
+
+function drawScore() {
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + score, 10, 25);
+}
+
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (gameOver) {
+        ctx.fillStyle = "white";
+        ctx.font = "40px Arial";
+        ctx.fillText("GAME OVER", 200, 250);
+        return;
+    }
+
+    drawPlayer();
+    drawZombies();
+    drawScore();
+
+    score++;
+    requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp") player.y -= player.speed;
+    if (e.key === "ArrowDown") player.y += player.speed;
+    if (e.key === "ArrowLeft") player.x -= player.speed;
+    if (e.key === "ArrowRight") player.x += player.speed;
+});
+
+function restartGame() {
+    init();
+    update();
+}
+
+setInterval(spawnZombie, 2000);
+
+init();
+update();
+</script>
+
+</body>
+</html>
